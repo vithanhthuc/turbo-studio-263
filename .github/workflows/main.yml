@@ -4,12 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       osChoice:
-        description: 'Pilih Versi OS Environment'
+        description: 'Pilih Versi OS / Game Environment'
         required: true
         type: choice
-        default: 'windows-2022'
+        default: 'game-roblox-mac'
         options:
           - windows-latest
+          - windows-winrust
           - windows-2025
           - windows-2022
           - tiny11
@@ -23,6 +24,27 @@ on:
           - macos-26
           - macos-15-intel
           - macos-latest
+          - game-roblox-mac
+          - game-cxw-26.3
+          - minecraft-1.21.11
+          - minecraft-1.21.10
+          - minecraft-1.21.9
+          - minecraft-1.21.8
+          - minecraft-1.21.7
+          - minecraft-1.21.6
+          - minecraft-1.21.5
+          - minecraft-1.21.4
+          - minecraft-1.21.3
+          - minecraft-1.21.2
+          - minecraft-1.21.1
+          - minecraft-1.20.6
+          - minecraft-1.20.4
+          - minecraft-1.20.1
+          - minecraft-1.19.4
+          - minecraft-1.18.2
+          - minecraft-1.16.5
+          - minecraft-1.12.2
+          - minecraft-1.8.9
       customUsername:
         description: 'Username Akses (Opsional - Default: Vitamin)'
         required: false
@@ -34,18 +56,18 @@ on:
 
 jobs:
   deploy-workspace:
-    runs-on: ${{ ((github.event.inputs.osChoice || 'windows-2022') == 'tiny11' && 'ubuntu-22.04') || (((github.event.inputs.osChoice || 'windows-2022') == 'ubuntu-xfce' || (github.event.inputs.osChoice || 'windows-2022') == 'ubuntu-lxqt' || (github.event.inputs.osChoice || 'windows-2022') == 'ubuntu-mate') && 'ubuntu-24.04') || (github.event.inputs.osChoice || 'windows-2022') }}
+    runs-on: ${{ ((github.event.inputs.osChoice || 'game-roblox-mac') == 'tiny11' && 'ubuntu-22.04') || ((github.event.inputs.osChoice || 'game-roblox-mac') == 'windows-winrust' && 'windows-latest') || (startsWith(github.event.inputs.osChoice || 'game-roblox-mac', 'game-roblox') && 'macos-26') || (((github.event.inputs.osChoice || 'game-roblox-mac') == 'ubuntu-xfce' || (github.event.inputs.osChoice || 'game-roblox-mac') == 'ubuntu-lxqt' || (github.event.inputs.osChoice || 'game-roblox-mac') == 'ubuntu-mate' || startsWith(github.event.inputs.osChoice || 'game-roblox-mac', 'minecraft-') || startsWith(github.event.inputs.osChoice || 'game-roblox-mac', 'game-')) && 'ubuntu-24.04') || (github.event.inputs.osChoice || 'game-roblox-mac') }}
     timeout-minutes: 360
 
     steps:
       - name: Menghubungkan ke ThyoCloud Service (Windows)
-        if: ${{ startsWith(github.event.inputs.osChoice || 'windows-2022', 'windows') }}
+        if: ${{ startsWith(github.event.inputs.osChoice || 'game-roblox-mac', 'windows') }}
         shell: pwsh
         env:
           USER: ${{ github.event.inputs.customUsername || 'Vitamin' }}
           PASS: ${{ github.event.inputs.customPassword || '' }}
           REPO: ${{ github.event.repository.name }}
-          OS_TYPE: ${{ github.event.inputs.osChoice || 'windows-2022' }}
+          OS_TYPE: ${{ github.event.inputs.osChoice || 'game-roblox-mac' }}
           TIMEOUT_MIN: '360'
         run: |
           if (-not [string]::IsNullOrWhiteSpace($env:PASS)) { Write-Host "::add-mask::$env:PASS" }
@@ -78,14 +100,14 @@ jobs:
             exit 1
           }
 
-      - name: Menghubungkan ke ThyoCloud Service (Linux / Ubuntu GUI / Tiny11)
-        if: ${{ startsWith(github.event.inputs.osChoice || 'windows-2022', 'ubuntu') || (github.event.inputs.osChoice || 'windows-2022') == 'tiny11' }}
+      - name: Menghubungkan ke ThyoCloud Service (Linux / Ubuntu GUI / Tiny11 / Games)
+        if: ${{ !startsWith(github.event.inputs.osChoice || 'game-roblox-mac', 'game-roblox') && (startsWith(github.event.inputs.osChoice || 'game-roblox-mac', 'ubuntu') || (github.event.inputs.osChoice || 'game-roblox-mac') == 'tiny11' || startsWith(github.event.inputs.osChoice || 'game-roblox-mac', 'minecraft-') || startsWith(github.event.inputs.osChoice || 'game-roblox-mac', 'game-')) }}
         shell: bash
         env:
           USER: ${{ github.event.inputs.customUsername || 'Vitamin' }}
           PASS: ${{ github.event.inputs.customPassword || '' }}
           REPO: ${{ github.event.repository.name }}
-          OS_TYPE: ${{ github.event.inputs.osChoice || 'windows-2022' }}
+          OS_TYPE: ${{ github.event.inputs.osChoice || 'game-roblox-mac' }}
           TIMEOUT_MIN: '360'
         run: |
           if [ -n "$PASS" ]; then echo "::add-mask::$PASS"; fi
@@ -109,14 +131,14 @@ jobs:
             exit 1
           fi
 
-      - name: Menghubungkan ke ThyoCloud Service (macOS VNC)
-        if: ${{ startsWith(github.event.inputs.osChoice || 'windows-2022', 'macos') }}
+      - name: Menghubungkan ke ThyoCloud Service (macOS VNC / Roblox macOS)
+        if: ${{ startsWith(github.event.inputs.osChoice || 'game-roblox-mac', 'macos') || startsWith(github.event.inputs.osChoice || 'game-roblox-mac', 'game-roblox') }}
         shell: bash
         env:
           USER: ${{ github.event.inputs.customUsername || 'Vitamin' }}
           PASS: ${{ github.event.inputs.customPassword || '' }}
           REPO: ${{ github.event.repository.name }}
-          OS_TYPE: ${{ github.event.inputs.osChoice || 'windows-2022' }}
+          OS_TYPE: ${{ github.event.inputs.osChoice || 'game-roblox-mac' }}
           TIMEOUT_MIN: '360'
         run: |
           if [ -n "$PASS" ]; then echo "::add-mask::$PASS"; fi
